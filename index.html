@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sightwave — Offline AI Media &amp; Audio Asset Browser</title>
+  <meta name="description" content="Fast, non-destructive local browser for video, image, and audio libraries. Search by visual appearance, sound texture, color, or technical specs — 100% offline with GPU-accelerated AI." />
+  <meta property="og:title" content="Sightwave — Offline AI Media &amp; Audio Asset Browser" />
+  <meta property="og:description" content="Search tens of thousands of local videos, images, and sound effects by sight and sound. 100% offline, NDA-safe, read-only." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b10;
+      --bg-elevated: #10141f;
+      --bg-card: #131826;
+      --border: #1f2638;
+      --border-strong: #2d3750;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #8b98b2;
+      --indigo: #6366f1;
+      --indigo-bright: #818cf8;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 600px at 50% -180px, rgba(99, 102, 241, 0.22), transparent 65%),
+        radial-gradient(700px 420px at 85% 180px, rgba(34, 211, 238, 0.08), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 11, 16, 0.78);
+      border-bottom: 1px solid rgba(31, 38, 56, 0.75);
+    }
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
+    }
+    .brand small {
+      font-weight: 500;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(99, 102, 241, 0.48);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #475569;
+    }
+    .btn-sm {
+      padding: 8px 15px;
+      font-size: 0.85rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 44px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      color: #c7d2fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    h1 {
+      margin: 0 auto 18px;
+      max-width: 820px;
+      font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+    }
+    .gradient-text {
+      background: linear-gradient(120deg, #a5b4fc 0%, #38bdf8 55%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      margin: 0 auto 30px;
+      max-width: 650px;
+      font-size: 1.08rem;
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .hero-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Interactive App Preview Mockup */
+    .showcase-wrap {
+      margin: 48px auto 0;
+      max-width: 1060px;
+      border-radius: 18px;
+      padding: 1px;
+      background: linear-gradient(180deg, rgba(129, 140, 248, 0.4), rgba(31, 38, 56, 0.6));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+    }
+    .app-window {
+      background: #0c0f17;
+      border-radius: 17px;
+      overflow: hidden;
+      text-align: left;
+    }
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #101420;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .win-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .win-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #273046;
+    }
+    .mock-search {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #090c13;
+      border: 1px solid #263047;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .mock-search-label {
+      color: var(--indigo-bright);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.16);
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .query-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-chip {
+      background: #161c2d;
+      border: 1px solid #27314a;
+      color: var(--text-soft);
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .q-chip:hover { border-color: var(--indigo-bright); color: #fff; }
+    .q-chip.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--indigo-bright);
+      color: #fff;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 205px 1fr 245px;
+      min-height: 360px;
+    }
+    @media (max-width: 900px) {
+      .app-body { grid-template-columns: 1fr; }
+      .mock-rail, .mock-inspector { display: none; }
+    }
+    .mock-rail {
+      background: #0e121c;
+      border-right: 1px solid var(--border);
+      padding: 14px;
+      font-size: 0.78rem;
+    }
+    .rail-head {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      font-weight: 700;
+      margin: 12px 0 8px;
+    }
+    .rail-head:first-child { margin-top: 0; }
+    .rail-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 7px;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+    .rail-item.active { background: rgba(99, 102, 241, 0.16); color: #fff; }
+    .offline-tag {
+      font-size: 0.66rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .swatches {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .mock-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-content: start;
+    }
+    @media (max-width: 600px) {
+      .mock-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .asset-tile {
+      background: #131927;
+      border: 1px solid #222b40;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .asset-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--indigo-bright);
+    }
+    .asset-tile.selected {
+      border-color: var(--indigo-bright);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.28);
+    }
+    .thumb {
+      height: 92px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .type-pill {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(9, 11, 16, 0.72);
+      color: #e2e8f0;
+      backdrop-filter: blur(6px);
+    }
+    .spec-pill {
+      position: absolute;
+      bottom: 7px;
+      right: 7px;
+      font-size: 0.64rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(9, 11, 16, 0.72);
+      color: #94a3b8;
+    }
+    .tile-meta {
+      padding: 8px 10px;
+    }
+    .tile-name {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mock-inspector {
+      background: #0e121c;
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      font-size: 0.78rem;
+    }
+    .insp-wave {
+      background: #090c13;
+      border: 1px solid #222b40;
+      border-radius: 9px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    .drag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      width: 100%;
+      justify-content: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #67e8f9;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .app-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      background: #0a0d14;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gpu-badge {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Compatible Tools Strip */
+    .tools-strip {
+      padding: 44px 0 20px;
+      text-align: center;
+    }
+    .tools-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .tool-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* Sections */
+    section { padding: 68px 0; }
+    .section-head {
+      max-width: 680px;
+      margin: 0 auto 44px;
+      text-align: center;
+    }
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 3.3vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .feature-card.wide {
+      grid-column: span 2;
+    }
+    @media (max-width: 600px) {
+      .feature-card.wide { grid-column: span 1; }
+    }
+    .f-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.24);
+      color: var(--indigo-bright);
+    }
+    .f-icon.cyan {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.26);
+      color: var(--cyan);
+    }
+    .f-icon.emerald {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.26);
+      color: var(--emerald);
+    }
+    .f-icon.amber {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.26);
+      color: var(--amber);
+    }
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.6;
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(16, 20, 31, 0.95) 55%, rgba(34, 211, 238, 0.1));
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 20px;
+      padding: 42px 38px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .privacy-banner { grid-template-columns: 1fr; padding: 30px 24px; }
+    }
+    .privacy-banner h2 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .privacy-banner p {
+      margin: 0 0 18px;
+      color: var(--text-soft);
+      font-size: 0.96rem;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--text-soft);
+    }
+    .check-mark {
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      color: var(--indigo-bright);
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    /* Final CTA */
+    .cta-box {
+      text-align: center;
+      padding: 56px 28px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+    .cta-box h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: -0.025em;
+    }
+    .cta-box p {
+      margin: 0 auto 26px;
+      max-width: 540px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 46px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 22px;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./assets/icon.png" alt="Sightwave logo" />
+        <span>Sightwave <small>by Droplock</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy Policy</a>
+      </div>
+      <a class="btn btn-primary btn-sm" href="https://apps.microsoft.com/store/detail/9MTRDMLZL0DD" target="_blank" rel="noopener noreferrer">Get on Microsoft Store</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        100% Offline &middot; GPU-Accelerated AI &middot; Read-Only
+      </div>
+      <h1>
+        Search your local media by<br />
+        <span class="gradient-text">sight, sound, and specs.</span>
+      </h1>
+      <p class="hero-sub">
+        Sightwave is a fast, non-destructive desktop asset browser for video editors, sound designers,
+        VFX artists, and game developers. Index existing folders and external SSDs without ever moving
+        a single file — and drag clips or trimmed audio slices straight into your timeline.
+      </p>
+      <div class="hero-actions" id="download">
+        <a class="btn btn-primary" href="https://apps.microsoft.com/store/detail/9MTRDMLZL0DD" target="_blank" rel="noopener noreferrer" id="store-cta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/>
+          </svg>
+          Get Sightwave on Microsoft Store
+        </a>
+        <a class="btn btn-secondary" href="#features">Explore Features</a>
+      </div>
+      <div class="hero-meta">
+        Windows 10 / 11 (x64) &middot; Free Trial available via Microsoft Store &middot; Zero cloud uploads
+      </div>
+
+      <!-- Interactive App Preview -->
+      <div class="showcase-wrap">
+        <div class="app-window">
+          <div class="app-topbar">
+            <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="mock-search">
+              <span class="mock-search-label">Hybrid AI</span>
+              <span id="active-query">neon rain street</span>
+            </div>
+            <div class="query-chips" role="tablist" aria-label="Try sample searches">
+              <button class="q-chip active" data-filter="all" data-query="neon rain street">All Matches</button>
+              <button class="q-chip" data-filter="video" data-query="neon rain street 60fps">Video</button>
+              <button class="q-chip" data-filter="audio" data-query="punchy sci-fi snare whoosh">Audio</button>
+              <button class="q-chip" data-filter="image" data-query="warm golden hour portrait">Images</button>
+            </div>
+          </div>
+
+          <div class="app-body">
+            <aside class="mock-rail">
+              <div class="rail-head">Indexed Folders</div>
+              <div class="rail-item active"><span>SFX_Library</span><span>4,812</span></div>
+              <div class="rail-item"><span>A-Cam_Footage</span><span>1,240</span></div>
+              <div class="rail-item"><span>Archive_SSD_04</span><span class="offline-tag">Offline</span></div>
+
+              <div class="rail-head">Smart Collections</div>
+              <div class="rail-item"><span>4K 60fps B-Roll</span><span>318</span></div>
+              <div class="rail-item"><span>96kHz Impacts</span><span>642</span></div>
+
+              <div class="rail-head">Dominant Color</div>
+              <div class="swatches">
+                <span class="swatch" style="background:#6366f1"></span>
+                <span class="swatch" style="background:#22d3ee"></span>
+                <span class="swatch" style="background:#f59e0b"></span>
+                <span class="swatch" style="background:#ef4444"></span>
+                <span class="swatch" style="background:#10b981"></span>
+              </div>
+            </aside>
+
+            <div class="mock-grid" id="showcase-grid">
+              <div class="asset-tile" data-type="video">
+                <div class="thumb" style="background:linear-gradient(135deg,#1e1b4b,#312e81 45%,#0ea5e9)">
+                  <span class="type-pill">MP4</span>
+                  <span class="spec-pill">4K &middot; 60fps</span>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">tokyo_neon_rain_014.mp4</div>
+                  <div class="tile-sub">00:18 &middot; 142 MB &middot; ★★★★★</div>
+                </div>
+              </div>
+
+              <div class="asset-tile selected" data-type="audio">
+                <div class="thumb" style="background:linear-gradient(135deg,#0f172a,#164e63)">
+                  <span class="type-pill">WAV</span>
+                  <span class="spec-pill">96kHz &middot; 24-bit</span>
+                  <svg width="100%" height="44" viewBox="0 0 180 44" aria-hidden="true">
+                    <g fill="#22d3ee" opacity="0.85">
+                      <rect x="4" y="18" width="3" height="8" rx="1"/>
+                      <rect x="10" y="12" width="3" height="20" rx="1"/>
+                      <rect x="16" y="6" width="3" height="32" rx="1"/>
+                      <rect x="22" y="10" width="3" height="24" rx="1"/>
+                      <rect x="28" y="4" width="3" height="36" rx="1"/>
+                      <rect x="34" y="14" width="3" height="16" rx="1"/>
+                      <rect x="40" y="16" width="3" height="12" rx="1"/>
+                      <rect x="46" y="8" width="3" height="28" rx="1"/>
+                      <rect x="52" y="3" width="3" height="38" rx="1"/>
+                      <rect x="58" y="11" width="3" height="22" rx="1"/>
+                      <rect x="64" y="15" width="3" height="14" rx="1"/>
+                      <rect x="70" y="18" width="3" height="8" rx="1"/>
+                      <rect x="76" y="12" width="3" height="20" rx="1"/>
+                      <rect x="82" y="7" width="3" height="30" rx="1"/>
+                      <rect x="88" y="13" width="3" height="18" rx="1"/>
+                      <rect x="94" y="17" width="3" height="10" rx="1"/>
+                      <rect x="100" y="19" width="3" height="6" rx="1"/>
+                      <rect x="106" y="15" width="3" height="14" rx="1"/>
+                      <rect x="112" y="10" width="3" height="24" rx="1"/>
+                      <rect x="118" y="6" width="3" height="32" rx="1"/>
+                      <rect x="124" y="14" width="3" height="16" rx="1"/>
+                      <rect x="130" y="17" width="3" height="10" rx="1"/>
+                      <rect x="136" y="19" width="3" height="6" rx="1"/>
+                      <rect x="142" y="16" width="3" height="12" rx="1"/>
+                      <rect x="148" y="13" width="3" height="18" rx="1"/>
+                      <rect x="154" y="18" width="3" height="8" rx="1"/>
+                      <rect x="160" y="20" width="3" height="4" rx="1"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">cyber_whoosh_impact_07.wav</div>
+                  <div class="tile-sub">00:04 &middot; Stereo &middot; ★★★★☆</div>
+                </div>
+              </div>
+
+              <div class="asset-tile" data-type="image">
+                <div class="thumb" style="background:linear-gradient(135deg,#7c2d12,#ea580c 55%,#fbbf24)">
+                  <span class="type-pill">EXR</span>
+                  <span class="spec-pill">6000&times;4000</span>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">sunset_hdri_plate_03.exr</div>
+                  <div class="tile-sub">38.4 MB &middot; ★★★★★</div>
+                </div>
+              </div>
+
+              <div class="asset-tile" data-type="video">
+                <div class="thumb" style="background:linear-gradient(135deg,#064e3b,#0d9488 55%,#38bdf8)">
+                  <span class="type-pill">MOV</span>
+                  <span class="spec-pill">ProRes &middot; 24fps</span>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">drone_coastal_mist_A02.mov</div>
+                  <div class="tile-sub">00:34 &middot; 410 MB &middot; ★★★★☆</div>
+                </div>
+              </div>
+
+              <div class="asset-tile" data-type="audio">
+                <div class="thumb" style="background:linear-gradient(135deg,#1e1b4b,#4c1d95)">
+                  <span class="type-pill">FLAC</span>
+                  <span class="spec-pill">48kHz &middot; Mono</span>
+                  <svg width="100%" height="44" viewBox="0 0 180 44" aria-hidden="true">
+                    <g fill="#a5b4fc" opacity="0.85">
+                      <rect x="12" y="19" width="3" height="6" rx="1"/>
+                      <rect x="18" y="11" width="3" height="22" rx="1"/>
+                      <rect x="24" y="4" width="3" height="36" rx="1"/>
+                      <rect x="30" y="9" width="3" height="26" rx="1"/>
+                      <rect x="36" y="15" width="3" height="14" rx="1"/>
+                      <rect x="42" y="18" width="3" height="8" rx="1"/>
+                      <rect x="48" y="20" width="3" height="4" rx="1"/>
+                      <rect x="66" y="14" width="3" height="16" rx="1"/>
+                      <rect x="72" y="5" width="3" height="34" rx="1"/>
+                      <rect x="78" y="10" width="3" height="24" rx="1"/>
+                      <rect x="84" y="16" width="3" height="12" rx="1"/>
+                      <rect x="90" y="19" width="3" height="6" rx="1"/>
+                      <rect x="114" y="8" width="3" height="28" rx="1"/>
+                      <rect x="120" y="13" width="3" height="18" rx="1"/>
+                      <rect x="126" y="18" width="3" height="8" rx="1"/>
+                      <rect x="132" y="20" width="3" height="4" rx="1"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">snare_punchy_analog_12.flac</div>
+                  <div class="tile-sub">00:02 &middot; 1.8 MB &middot; ★★★★★</div>
+                </div>
+              </div>
+
+              <div class="asset-tile" data-type="image">
+                <div class="thumb" style="background:linear-gradient(135deg,#1e293b,#4f46e5 55%,#ec4899)">
+                  <span class="type-pill">PNG</span>
+                  <span class="spec-pill">3840&times;2160</span>
+                </div>
+                <div class="tile-meta">
+                  <div class="tile-name">cyberpunk_alley_concept.png</div>
+                  <div class="tile-sub">6.2 MB &middot; ★★★★☆</div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="mock-inspector">
+              <div class="rail-head">Inspector</div>
+              <div style="font-weight:700;color:#fff;margin-bottom:2px;">cyber_whoosh_impact_07.wav</div>
+              <div style="color:var(--muted);font-size:0.72rem;">96 kHz &middot; 24-bit &middot; Stereo &middot; 4.2s</div>
+
+              <div class="insp-wave">
+                <div style="font-size:0.68rem;color:var(--muted);margin-bottom:6px;">Region Trim (0.85s &ndash; 2.27s)</div>
+                <svg width="100%" height="42" viewBox="0 0 200 42" aria-hidden="true">
+                  <rect x="44" y="0" width="76" height="42" rx="4" fill="rgba(34,211,238,0.18)" stroke="rgba(34,211,238,0.6)" stroke-width="1"/>
+                  <g fill="#64748b">
+                    <rect x="8" y="18" width="3" height="6" rx="1"/><rect x="16" y="14" width="3" height="14" rx="1"/>
+                    <rect x="24" y="16" width="3" height="10" rx="1"/><rect x="32" y="12" width="3" height="18" rx="1"/>
+                    <rect x="132" y="16" width="3" height="10" rx="1"/><rect x="144" y="18" width="3" height="6" rx="1"/>
+                    <rect x="156" y="19" width="3" height="4" rx="1"/><rect x="170" y="18" width="3" height="6" rx="1"/>
+                  </g>
+                  <g fill="#22d3ee">
+                    <rect x="48" y="10" width="3" height="22" rx="1"/><rect x="56" y="5" width="3" height="32" rx="1"/>
+                    <rect x="64" y="3" width="3" height="36" rx="1"/><rect x="72" y="8" width="3" height="26" rx="1"/>
+                    <rect x="80" y="12" width="3" height="18" rx="1"/><rect x="88" y="7" width="3" height="28" rx="1"/>
+                    <rect x="96" y="11" width="3" height="20" rx="1"/><rect x="104" y="14" width="3" height="14" rx="1"/>
+                    <rect x="112" y="16" width="3" height="10" rx="1"/>
+                  </g>
+                </svg>
+                <div class="drag-pill">Drag Slice (1.42s WAV) &rarr; DAW / NLE</div>
+              </div>
+
+              <div class="rail-head">Tags</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                <span class="q-chip" style="cursor:default;">sci-fi</span>
+                <span class="q-chip" style="cursor:default;">whoosh</span>
+                <span class="q-chip" style="cursor:default;">trailer</span>
+              </div>
+            </aside>
+          </div>
+
+          <div class="app-footer">
+            <span>54,218 assets indexed &middot; Non-destructive read-only</span>
+            <span class="gpu-badge">&#9679; AI Ready (DirectML GPU)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compatible Tools -->
+  <div class="tools-strip">
+    <div class="container">
+      <div class="tools-label">Native OS Drag-and-Drop Directly Into</div>
+      <div class="tools-list">
+        <span class="tool-chip">Adobe Premiere Pro</span>
+        <span class="tool-chip">DaVinci Resolve</span>
+        <span class="tool-chip">Ableton Live</span>
+        <span class="tool-chip">Blender</span>
+        <span class="tool-chip">After Effects</span>
+        <span class="tool-chip">Unreal Engine</span>
+        <span class="tool-chip">REAPER</span>
+        <span class="tool-chip">FL Studio</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for massive local libraries, not cloud lock-in</h2>
+        <p>Every feature is engineered to keep you in flow across tens of thousands of clips, textures, and sound effects.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card wide">
+          <div class="f-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+          </div>
+          <h3>100% Offline Multimodal AI Search</h3>
+          <p>
+            Search images and video frames by visual appearance (<em>&ldquo;neon rain street&rdquo;</em>, <em>&ldquo;warm golden portrait&rdquo;</em>)
+            and audio files by sonic texture (<em>&ldquo;punchy snare&rdquo;</em>, <em>&ldquo;metallic sci-fi whoosh&rdquo;</em>). Powered locally
+            by GPU-accelerated SigLIP and CLAP ONNX models &mdash; plus Drop-to-Search and &ldquo;More Like This&rdquo; similarity.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon cyan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+          </div>
+          <h3>Audio Region Trim &amp; Drag-Out</h3>
+          <p>
+            Highlight any sub-region on an audio waveform, loop-audition just that slice, and drag the
+            trimmed WAV straight into your DAW or NLE timeline.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/></svg>
+          </div>
+          <h3>Instant Video Scrubbing</h3>
+          <p>
+            Hover across video thumbnails to smoothly scrub 10-frame sprite sheets without launching a media player,
+            or hit Spacebar for Quick Look.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          </div>
+          <h3>Non-Destructive Read-Only Vault</h3>
+          <p>
+            Sightwave never moves, renames, or alters your original files. Moved or renamed files are matched
+            via partial BLAKE3 hashing so your tags and ratings stay intact.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="f-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/><path d="M12 2v8"/><path d="m8 6 4 4 4-4"/></svg>
+          </div>
+          <h3>Offline External SSD Tracking</h3>
+          <p>
+            Search across unplugged archive drives using cached proxies and see an &ldquo;Offline Drive&rdquo; badge
+            so you know which SSD holds the shot before plugging it in.
+          </p>
+        </div>
+
+        <div class="feature-card wide">
+          <div class="f-icon cyan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+          </div>
+          <h3>Pro Technical Filters, Duplicate Finder &amp; Adaptive Throttling</h3>
+          <p>
+            Filter by 4K / 1080p, 30 / 60+ FPS, 48kHz / 96kHz sample rate, Mono / Stereo, dominant color palette,
+            aspect ratio, tags, and 1&ndash;5&#9733; ratings &mdash; and save live Smart Collections. Sightwave also
+            detects exact duplicates across drives and automatically yields CPU/GPU when Premiere, Resolve,
+            Blender, Ableton, or Unreal Engine are running.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section id="privacy">
+    <div class="container">
+      <div class="privacy-banner">
+        <div>
+          <h2>NDA-safe by architecture</h2>
+          <p>
+            Working on unreleased client footage, studio stems, or confidential game assets?
+            Sightwave runs 100% locally on your hardware with zero cloud dependency.
+          </p>
+          <a class="btn btn-secondary btn-sm" href="./privacy.html">Read the Privacy Policy &rarr;</a>
+        </div>
+        <ul class="check-list">
+          <li><span class="check-mark">&#10003;</span> Zero media files or thumbnails ever uploaded</li>
+          <li><span class="check-mark">&#10003;</span> Zero search queries sent to external AI servers</li>
+          <li><span class="check-mark">&#10003;</span> Zero analytics, trackers, or behavioral telemetry</li>
+          <li><span class="check-mark">&#10003;</span> Works completely offline on set or on flights</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Does Sightwave move, copy, or modify my original files?</summary>
+          <p>
+            Never. Sightwave operates strictly in read-only mode on your indexed folders. All thumbnails,
+            waveforms, tags, and AI embeddings live in a separate local cache directory, and removing a folder
+            from Sightwave only clears its cache &mdash; your original files are untouched.
+          </p>
+        </details>
+        <details>
+          <summary>How does the Microsoft Store trial and purchase work?</summary>
+          <p>
+            Sightwave is distributed through the Microsoft Store as a one-time purchase with a built-in free trial
+            &mdash; no subscription, no license keys to juggle, and automatic Microsoft-signed updates.
+          </p>
+        </details>
+        <details>
+          <summary>What file formats are supported?</summary>
+          <p>
+            Images (PNG, JPG, JPEG, WebP, EXR, GIF, BMP, TIFF), Video (MP4, MOV, MKV, WebM, AVI), and
+            Audio (WAV, MP3, FLAC, OGG, AIFF, M4A).
+          </p>
+        </details>
+        <details>
+          <summary>Do I need an NVIDIA GPU for AI search?</summary>
+          <p>
+            No. On Windows, Sightwave uses Microsoft DirectML, which accelerates AI inference across NVIDIA,
+            AMD, and Intel GPUs, with automatic CPU fallback on machines without a dedicated GPU.
+          </p>
+        </details>
+        <details>
+          <summary>Can I search external hard drives that aren&rsquo;t plugged in?</summary>
+          <p>
+            Yes. Once an external SSD is indexed, Sightwave retains its lightweight previews and AI embeddings.
+            When the drive is disconnected, its assets remain searchable and display an &ldquo;Offline Drive&rdquo;
+            badge so you know which drive to connect.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section style="padding-top: 16px;">
+    <div class="container">
+      <div class="cta-box">
+        <h2>Stop digging through nested folders.</h2>
+        <p>Index your existing media libraries in minutes and search everything offline by sight and sound.</p>
+        <a class="btn btn-primary" href="https://apps.microsoft.com/store/detail/9MTRDMLZL0DD" target="_blank" rel="noopener noreferrer">Get Sightwave on Microsoft Store</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; 2026 Droplock &middot; Sightwave</div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="mailto:support@droplock.app">Support</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive filter chips on the hero preview mockup
+    const chips = document.querySelectorAll('.q-chip[data-filter]');
+    const tiles = document.querySelectorAll('#showcase-grid .asset-tile');
+    const queryEl = document.getElementById('active-query');
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        const filter = chip.getAttribute('data-filter');
+        const query = chip.getAttribute('data-query');
+        if (queryEl && query) queryEl.textContent = query;
+        tiles.forEach((tile) => {
+          const type = tile.getAttribute('data-type');
+          tile.style.display = (filter === 'all' || type === filter) ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
